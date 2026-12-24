@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   CreditCard,
   Home,
+  IdCard,
   Menu,
   Newspaper,
   Plus,
@@ -46,6 +47,7 @@ import { PaymentGatewayModule } from "@/components/payment-gateway-module";
 import { AssessmentModule } from "@/components/assessment-module";
 import { AdminContentModule } from "@/components/admin-content-module";
 import { AttendanceModule } from "@/components/attendance-module";
+import { PlayerIdCardModule } from "@/components/player-id-card-module";
 import { PpdbAdminModule, type PpdbApplication } from "@/components/ppdb-admin-module";
 import { PlayerAdminModule, TrainingModule } from "@/components/workspace-modules";
 
@@ -57,6 +59,7 @@ const ADMIN_NAV: WorkspaceNavItem[] = [
   { value: "ppdb", label: "PPDB", icon: ClipboardCheck },
   { value: "akun", label: "Akun", icon: UserCog },
   { value: "pemain", label: "Pemain", icon: Users },
+  { value: "kartu_pemain", label: "ID Card", icon: IdCard },
   { value: "pelatih", label: "Pelatih", icon: UserRound },
   { value: "orang_tua", label: "Orang Tua", icon: UsersRound },
   { value: "konten", label: "Konten", icon: Newspaper },
@@ -80,6 +83,7 @@ const WORKSPACE_DESCRIPTIONS: Record<string, string> = {
   ppdb: "Tinjau pendaftar baru, dokumen, dan status pembayaran.",
   akun: "Atur akses dan peran akun yang terdaftar.",
   pemain: "Kelola profil pemain dan kelompok umur.",
+  kartu_pemain: "Lihat dan cetak kartu ID pemain dengan QR absensi.",
   pelatih: "Atur penugasan pelatih dan kelompok latihan.",
   orang_tua: "Kelola akun orang tua dan tautan ke pemain.",
   konten: "Perbarui informasi, berita, serta dokumentasi situs.",
@@ -914,6 +918,9 @@ function AppWorkspace() {
                     onOpenCoaches={() => setAdminTab("pelatih")}
                     onOpenParents={() => setAdminTab("orang_tua")}
                   />
+                </TabsContent>
+                <TabsContent value="kartu_pemain" className="mt-6">
+                  <PlayerIdCardModule />
                 </TabsContent>
                 <TabsContent value="pelatih" className="mt-6">
                   <CoachModule />

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
 import {
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
   CreditCard,
+  Printer,
   Trophy,
   Users,
 } from "lucide-react";
@@ -19,6 +19,11 @@ import { checkFile, signedUrl, uploadPrivate } from "@/lib/files";
 import { cleanupFeeProof } from "@/lib/files.functions";
 import { ATTENDANCE_LABEL, FEE_STATUS_LABEL, bulan, jam, rupiah, tanggal } from "@/lib/format";
 import { attendanceSummary } from "@/lib/rules";
+import {
+  PlayerIdCard,
+  PlayerIdCardPrintDialog,
+  type PlayerIdCardData,
+} from "@/components/player-id-card";
 
 type Child = Pick<
   Tables<"players">,
@@ -113,6 +118,7 @@ export function ParentModule({ parentId }: { parentId: string }) {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [uploadingInvoiceId, setUploadingInvoiceId] = useState("");
+  const [printCardOpen, setPrintCardOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -298,6 +304,16 @@ export function ParentModule({ parentId }: { parentId: string }) {
 
   const selectedChild =
     data.children.find((child) => child.id === selectedChildId) ?? data.children[0];
+  const selectedChildCard: PlayerIdCardData | null = selectedChild
+    ? {
+        id: selectedChild.id,
+        fullName: selectedChild.full_name,
+        ageGroupName: selectedChild.age_group_name,
+        position: selectedChild.position,
+        jerseyNumber: selectedChild.jersey_number,
+        photoUrl: photoUrls[selectedChild.id] ?? null,
+      }
+    : null;
   const selectedMatches = selectedChild
     ? data.matches.filter((match) => match.age_group_id === selectedChild.age_group_id)
     : [];
@@ -454,6 +470,13 @@ export function ParentModule({ parentId }: { parentId: string }) {
 
   return (
     <div className="space-y-5">
+      {selectedChildCard ? (
+        <PlayerIdCardPrintDialog
+          players={[selectedChildCard]}
+          open={printCardOpen}
+          onOpenChange={setPrintCardOpen}
+        />
+      ) : null}
       {loadErrors.length ? (
         <div
           role="alert"
@@ -545,21 +568,18 @@ export function ParentModule({ parentId }: { parentId: string }) {
                       {selectedChild.jersey_number ? ` · No. ${selectedChild.jersey_number}` : ""}
                     </p>
                   </div>
-                  {selectedChild.status === "aktif" ? (
-                    <div className="flex shrink-0 items-center gap-3 border-t pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-                      <QRCodeSVG
-                        value={`astro-player:${selectedChild.id}`}
-                        size={112}
-                        level="M"
-                        marginSize={2}
-                        aria-label={`QR kehadiran ${selectedChild.full_name}`}
-                      />
-                      <div className="max-w-32 text-xs">
-                        <p className="font-semibold">QR Kehadiran</p>
-                        <p className="mt-1 text-muted-foreground">
-                          Tunjukkan kepada pelatih saat latihan.
-                        </p>
-                      </div>
+                  {selectedChild.status === "aktif" && selectedChildCard ? (
+                    <div className="w-full space-y-2 border-t pt-4 sm:w-auto sm:max-w-[26rem] sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                      <PlayerIdCard player={selectedChildCard} />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setPrintCardOpen(true)}
+                      >
+                        <Printer className="size-4" />
+                        Cetak kartu
+                      </Button>
                     </div>
                   ) : null}
                 </CardContent>
